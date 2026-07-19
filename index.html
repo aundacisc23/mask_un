@@ -3,132 +3,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teachable Machine Image Model</title>
-    <!-- นำเข้า Google Fonts เพื่อความสวยงาม -->
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>AI Cyber Scanner</title>
+    <!-- นำเข้า Google Fonts (Kanit & Orbitron สำหรับแนวไซไฟ) -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
     
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Sarabun', sans-serif;
         }
 
         body {
-            background-color: #f4f7f6;
+            background: radial-gradient(circle, #1a1f2c 0%, #0d1117 100%);
+            color: #ffffff;
+            font-family: 'Kanit', sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            color: #333;
+            overflow: hidden;
         }
 
-        .container {
-            background-color: #ffffff;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            text-align: center;
-            max-width: 450px;
+        /* การ์ดสแกนเนอร์หลัก */
+        .scanner-card {
+            background: rgba(22, 28, 45, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 40px;
+            border-radius: 24px;
             width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 
+                        inset 0 0 20px rgba(0, 242, 254, 0.05);
         }
 
         h1 {
-            font-size: 24px;
-            margin-bottom: 20px;
-            color: #2c3e50;
-            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        /* ตกแต่งปุ่ม Start */
-        .btn-start {
-            background-color: #3498db;
-            color: white;
+        /* ปุ่มกดดีไซน์นีออน */
+        .btn-cyber {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            color: #0d1117;
             border: none;
-            padding: 12px 30px;
+            padding: 14px 35px;
             font-size: 16px;
-            font-weight: 600;
-            border-radius: 8px;
+            border-radius: 50px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2);
-            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+            margin-bottom: 10px;
         }
 
-        .btn-start:hover {
-            background-color: #2980b9;
+        .btn-cyber:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.7);
         }
 
-        .btn-start:active {
-            transform: translateY(0);
+        .btn-cyber:disabled {
+            background: #2a3649;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
         }
 
-        /* ตกแต่งกรอบแสดงภาพจากกล้อง */
+        /* กรอบใส่กล้องเว็บแคม */
+        .webcam-wrapper {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 25px auto;
+            border-radius: 50%; /* เปลี่ยนกรอบสี่เหลี่ยมเดิมให้เป็นวงกลม */
+            padding: 6px;
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
         #webcam-container {
-            margin: 20px auto;
-            border-radius: 12px;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
             overflow: hidden;
-            width: 200px;
-            height: 200px;
-            background-color: #e0e0e0;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            background: #111622;
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
         #webcam-container canvas {
-            display: block;
-            border-radius: 12px;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
         }
 
-        /* ตกแต่งส่วนแสดงผลลัพธ์การทำนาย */
+        /* ดีไซน์ผลลัพธ์แบบ Progress Bar */
         #label-container {
-            margin-top: 20px;
-            text-align: left;
-            background: #fafafa;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid #eaeaea;
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
-        .prediction-item {
+        .prediction-row {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .label-info {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            font-size: 15px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .prediction-item:last-child {
-            border-bottom: none;
+            margin-bottom: 8px;
+            font-size: 14px;
         }
 
         .class-name {
-            font-weight: 600;
-            color: #4a5568;
+            color: #94a3b8;
+            font-weight: 400;
         }
 
-        .probability {
-            background-color: #edf2f7;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 14px;
-            color: #2d3748;
+        .probability-value {
+            font-family: 'Orbitron', sans-serif;
+            color: #00f2fe;
+            font-weight: 600;
+        }
+
+        /* หลอดเปอร์เซ็นต์ */
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            border-radius: 3px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Teachable Machine Image Model</h1>
-    <button type="button" class="btn-start" onclick="init()">เปิดกล้องทำงาน</button>
-    <div id="webcam-container"></div>
-    <div id="label-container"></div>
+<div class="scanner-card">
+    <h1>CORE AI SCANNER</h1>
+    <button type="button" class="btn-cyber" onclick="init()">INITIALIZE SYSTEM</button>
+    
+    <div class="webcam-wrapper">
+        <div id="webcam-container">
+            <!-- จุดเริ่มต้นจะว่างเปล่าหรือแสดงเอฟเฟกต์รอเปิดกล้อง -->
+        </div>
+    </div>
+    
+    <div id="label-container">
+        <!-- ผลลัพธ์ UI ใหม่จะถูกสร้างขึ้นที่นี่เมื่อโหลดโมเดลเสร็จ -->
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
@@ -137,12 +186,12 @@
     const URL = "https://teachablemachine.withgoogle.com/models/s9WlRLDKF/";
 
     let model, webcam, labelContainer, maxPredictions;
-    let predictInterval; // ตัวแปรสำหรับเก็บค่า Interval ของการทำนาย
+    let predictInterval; 
 
     async function init() {
-        // ป้องกันการกดปุ่มซ้ำซ้อน
-        document.querySelector('.btn-start').disabled = true;
-        document.querySelector('.btn-start').innerText = "กำลังโหลดโมเดล...";
+        const startBtn = document.querySelector('.btn-cyber');
+        startBtn.disabled = true;
+        startBtn.innerText = "LOADING MODEL...";
 
         const modelURL = URL + "model.json";
         const metadataURL = URL + "metadata.json";
@@ -151,57 +200,83 @@
         maxPredictions = model.getTotalClasses();
 
         const flip = true; 
-        webcam = new tmImage.Webcam(200, 200, flip); 
+        webcam = new tmImage.Webcam(220, 220, flip); 
         await webcam.setup(); 
         await webcam.play();
 
-        // เคลียร์ข้อความในกรณีที่เปิดกล้องใหม่
         document.getElementById("webcam-container").innerHTML = "";
         document.getElementById("webcam-container").appendChild(webcam.canvas);
         
         labelContainer = document.getElementById("label-container");
         labelContainer.innerHTML = "";
         
-        // สร้างโครงสร้างสำหรับแสดงผลลัพธ์แบบสวยงาม
+        // สร้างโครงสร้าง UI แบบ Progress Bar ยุคใหม่
         for (let i = 0; i < maxPredictions; i++) { 
-            let itemDiv = document.createElement("div");
-            itemDiv.className = "prediction-item";
+            let row = document.createElement("div");
+            row.className = "prediction-row";
             
-            let nameSpan = document.createElement("span");
-            nameSpan.className = "class-name";
+            let info = document.createElement("div");
+            info.className = "label-info";
             
-            let probSpan = document.createElement("span");
-            probSpan.className = "probability";
+            let name = document.createElement("span");
+            name.className = "class-name";
             
-            itemDiv.appendChild(nameSpan);
-            itemDiv.appendChild(probSpan);
-            labelContainer.appendChild(itemDiv);
+            let prob = document.createElement("span");
+            prob.className = "probability-value";
+            prob.innerHTML = "0%";
+            
+            let barBg = document.createElement("div");
+            barBg.className = "progress-bar-bg";
+            
+            let barFill = document.createElement("div");
+            barFill.className = "progress-bar-fill";
+            
+            info.appendChild(name);
+            info.appendChild(prob);
+            barBg.appendChild(barFill);
+            row.appendChild(info);
+            row.appendChild(barBg);
+            
+            labelContainer.appendChild(row);
         }
 
-        // ใช้ window.requestAnimationFrame เพื่ออัปเดตเฟรมภาพของกล้องให้ไหลลื่นเป็นธรรมชาติ
+        // ตัวคอยอัปเดตเฟรมภาพ (เพื่อให้กล้องขยับลื่นไหลตลอดเวลา)
         window.requestAnimationFrame(updateWebcamFrame);
 
-        // ตั้งเวลาให้ฟังก์ชันทำนาย (predict) ทำงานทุกๆ 1.5 วินาที (1500 มิลลิวินาที)
+        // ตัวสแกนประมวลผลทำนายค่า ทุกๆ 1.5 วินาที (1500ms)
         if(predictInterval) clearInterval(predictInterval);
         predictInterval = setInterval(predict, 1500);
 
-        document.querySelector('.btn-start').innerText = "ระบบกำลังทำงาน";
+        startBtn.innerText = "SYSTEM ACTIVE";
     }
 
-    // ฟังก์ชันนี้จะอัปเดตภาพของกล้องเว็บบอร์ดให้เคลื่อนไหวตลอดเวลา
     function updateWebcamFrame() {
         webcam.update(); 
         window.requestAnimationFrame(updateWebcamFrame);
     }
 
-    // ฟังก์ชันทำนายผลลัพธ์ที่จะถูกเรียกทำงานทุก 1.5 วินาที
     async function predict() {
         const prediction = await model.predict(webcam.canvas);
         for (let i = 0; i < maxPredictions; i++) {
-            const items = labelContainer.childNodes[i];
-            // แยกส่วนข้อความชื่อคลาสและค่าความน่าจะเป็นออกจากกันเพื่อจัดสไตล์ CSS
-            items.childNodes[0].innerHTML = prediction[i].className;
-            items.childNodes[1].innerHTML = (prediction[i].probability * 100).toFixed(0) + "%";
+            const percentage = (prediction[i].probability * 100).toFixed(0);
+            const row = labelContainer.childNodes[i];
+            
+            // อัปเดตข้อความชื่อคลาสและตัวเลข
+            row.querySelector('.class-name').innerHTML = prediction[i].className;
+            row.querySelector('.probability-value').innerHTML = percentage + "%";
+            
+            // ขยับแท่งเปอร์เซ็นต์อนิเมชัน
+            const fillBar = row.querySelector('.progress-bar-fill');
+            fillBar.style.width = percentage + "%";
+            
+            // เปลี่ยนสีหลอดตามค่าความมั่นใจ (มั่นใจมากสีเขียว-ฟ้า, น้อยสีส้ม-แดง)
+            if (percentage > 70) {
+                fillBar.style.background = "linear-gradient(90deg, #00f2fe, #4facfe)";
+            } else if (percentage > 35) {
+                fillBar.style.background = "linear-gradient(90deg, #f6d365, #fda085)";
+            } else {
+                fillBar.style.background = "linear-gradient(90deg, #ff0844, #ffb199)";
+            }
         }
     }
 </script>
